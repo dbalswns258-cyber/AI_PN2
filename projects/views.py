@@ -34,7 +34,8 @@ class ThrottledLoginView(LoginView):
         self.attempt_keys = [hashlib.sha256(value.encode()).hexdigest() for value in
                              ['user:' + identity, 'ip:' + request.META.get('REMOTE_ADDR', '')]]
         cutoff = timezone.now() - timedelta(minutes=15)
-        if LoginAttempt.objects.filter(key__in=self.attempt_keys, failures__gte=10, last_failure__gte=cutoff).exists():
+        if settings.LOGIN_LOCK_ENABLED and LoginAttempt.objects.filter(
+                key__in=self.attempt_keys, failures__gte=10, last_failure__gte=cutoff).exists():
             return HttpResponse('로그인 시도가 너무 많습니다. 15분 뒤 다시 시도하세요.', status=429)
         return super().post(request, *args, **kwargs)
 

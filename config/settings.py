@@ -55,6 +55,8 @@ STORAGES = {'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'
 MEDIA_ROOT = DATA_DIR / 'files'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = 'login'
+# 실패 10회 시 15분 잠금은 배포 환경에서만 적용한다. 내 PC 개발 실행에서는 끈다.
+LOGIN_LOCK_ENABLED = PRODUCTION
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'login'
 SESSION_COOKIE_HTTPONLY = True

@@ -67,12 +67,30 @@ class WorkflowTests(TestCase):
         client.force_login(self.owner)
         self.assertEqual(client.post(reverse('project_create'), {'name': 'blocked'}).status_code, 403)
 
+    @override_settings(LOGIN_LOCK_ENABLED=True)
     def test_login_rate_limit_persists_between_sessions(self):
         self.client.logout()
         for _ in range(10):
             self.client.post(reverse('login'), {'username': 'owner', 'password': 'wrong'})
         fresh = Client()
         self.assertEqual(fresh.post(reverse('login'), {'username': 'owner', 'password': 'wrong'}).status_code, 429)
+
+    @override_settings(LOGIN_LOCK_ENABLED=False)
+    def test_login_is_not_locked_when_lock_is_disabled(self):
+        self.client.logout()
+        for _ in range(12):
+            response = self.client.post(reverse('login'), {'username': 'owner', 'password': 'wrong'})
+            self.assertEqual(response.status_code, 200)
+        good = self.client.post(reverse('login'), {'username': 'owner', 'password': 'test-only-strong-pass-392!'})
+        self.assertEqual(good.status_code, 302)
+
+    def test_login_page_has_password_visibility_button(self):
+        self.client.logout()
+        response = self.client.get(reverse('login'))
+        self.assertContains(response, 'type="password"')
+        self.assertContains(response, 'class="password-toggle"')
+        self.assertContains(response, 'aria-controls="id_password"')
+        self.assertContains(response, 'password-toggle.js')
 
     def test_projects_create_edit_and_list_owner(self):
         response = self.client.post(reverse('project_create'), {'name': '새 공사', 'client': '교육청', 'trade': '급수', 'status': 'active'})
