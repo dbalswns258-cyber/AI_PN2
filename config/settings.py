@@ -10,7 +10,7 @@ SECRET_KEY = os.environ.get('AI_PN2_SECRET_KEY', '')
 if not SECRET_KEY:
     secret_file = DATA_DIR / 'django-secret-key'
     if secret_file.exists():
-        SECRET_KEY = secret_file.read_text().strip()
+        SECRET_KEY = secret_file.read_text(encoding='utf-8').strip()
     else:
         raise RuntimeError('Run python scripts/prepare_data.py before manage.py.')
 DEBUG = not PRODUCTION and os.environ.get('AI_PN2_DEBUG', '0') == '1'

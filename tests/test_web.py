@@ -36,7 +36,7 @@ class WorkflowTests(TestCase):
         return drawing
 
     def review_sample(self, drawing):
-        decisions = json.loads((self.sample.parent / 'decisions.json').read_text())
+        decisions = json.loads((self.sample.parent / 'decisions.json').read_text(encoding='utf-8'))
         for handle, data in decisions.items():
             drawing.refresh_from_db()
             response = self.client.post(reverse('decision', args=[drawing.pk, handle]),

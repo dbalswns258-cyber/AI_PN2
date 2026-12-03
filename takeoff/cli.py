@@ -24,8 +24,8 @@ def main():
         with open(args.output, 'x', encoding='utf-8') as f:
             json.dump(extraction, f, ensure_ascii=False, indent=2)
         return
-    decisions = json.loads(Path(args.decisions).read_text())
-    rules = json.loads(Path(args.rules).read_text())
+    decisions = json.loads(Path(args.decisions).read_text(encoding='utf-8-sig'))
+    rules = json.loads(Path(args.rules).read_text(encoding='utf-8-sig'))
     result = calculate(extraction, decisions, args.unit, args.unit_evidence, rules)
     if args.baseline:
         result['comparison'] = compare_baseline(result, args.baseline)

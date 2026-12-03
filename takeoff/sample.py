@@ -30,5 +30,5 @@ def create_sample(directory):
     decisions[duplicate.dxf.handle] = {'status': 'excluded', 'evidence': f'합성 중복: {a.dxf.handle}만 계산'}
     (directory / 'decisions.json').write_text(json.dumps(decisions, ensure_ascii=False, indent=2), encoding='utf-8')
     (directory / 'expected.json').write_text(json.dumps({'DN20_m': '8.142', 'DN25_m': '3.000',
-        'pending_handle': unresolved.dxf.handle, 'synthetic_only': True}, indent=2))
+        'pending_handle': unresolved.dxf.handle, 'synthetic_only': True}, indent=2), encoding='utf-8')
     return directory / 'sample.dxf'

@@ -172,7 +172,7 @@ def run_takeoff(request, pk):
     form = RunForm(request.POST)
     if not form.is_valid():
         return render(request, 'projects/form.html', {'form': form, 'heading': '산출 설정 확인'}, status=400)
-    rules = json.loads((settings.BASE_DIR / 'rules/planar-v1.json').read_text())
+    rules = json.loads((settings.BASE_DIR / 'rules/planar-v1.json').read_text(encoding='utf-8'))
     rules.update({k: form.cleaned_data[k] for k in ('decimal_places', 'rounding')})
     with transaction.atomic():
         # Acquire a write lock before reading decisions, keeping the revision and snapshot consistent.

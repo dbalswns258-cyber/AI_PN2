@@ -18,8 +18,8 @@ class EngineTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.source = create_sample(self.root / 'sample')
         self.extraction = extract(self.source)
-        self.decisions = json.loads((self.source.parent / 'decisions.json').read_text())
-        self.rules = json.loads((Path(__file__).resolve().parents[1] / 'rules/planar-v1.json').read_text())
+        self.decisions = json.loads((self.source.parent / 'decisions.json').read_text(encoding='utf-8'))
+        self.rules = json.loads((Path(__file__).resolve().parents[1] / 'rules/planar-v1.json').read_text(encoding='utf-8'))
 
     def result(self, **kwargs):
         args = dict(extraction=self.extraction, decisions=self.decisions, unit='mm', unit_evidence='합성 치수 검증', rules=self.rules)
@@ -151,7 +151,7 @@ class EngineTests(unittest.TestCase):
     def test_baseline_compares_handle_and_diameter_without_assumed_tolerance(self):
         result = self.result(); row = next(r for r in result['rows'] if r['status'] == 'confirmed')
         path = self.root / 'baseline.csv'
-        path.write_text(f'handle,diameter_mm,length_m\n{row["handle"]},{row["diameter_mm"]},4.9\nmissing,25,1.0\n')
+        path.write_text(f'handle,diameter_mm,length_m\n{row["handle"]},{row["diameter_mm"]},4.9\nmissing,25,1.0\n', encoding='utf-8')
         comparison = compare_baseline(result, path)
         matched = next(r for r in comparison if r['handle'] == row['handle'])
         self.assertEqual(Decimal(matched['difference_m']), Decimal('0.1'))
