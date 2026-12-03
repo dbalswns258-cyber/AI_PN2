@@ -4,15 +4,34 @@ Usage: python scripts/dev.py [--no-browser]
 Stop with Ctrl+C. Not for production (see scripts/serve.py).
 """
 import argparse
+import http.client
+import json
 import os
 import subprocess
 import sys
 import time
+import urllib.error
+import urllib.request
 import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDRESS = '127.0.0.1:8000'
+
+
+def running_state():
+    """'ready' or 'partial' when this program already answers at ADDRESS, otherwise None."""
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # never via a proxy
+    try:
+        try:
+            with opener.open(f'http://{ADDRESS}/healthz/', timeout=3) as response:
+                body = response.read(200)
+        except urllib.error.HTTPError as exc:
+            body = exc.read(200)
+        status = json.loads(body).get('status')
+    except (OSError, http.client.HTTPException, ValueError, AttributeError):
+        return None
+    return {'ok': 'ready', 'unavailable': 'partial'}.get(status)
 
 
 def has_account():
@@ -41,6 +60,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--no-browser', action='store_true')
     args = parser.parse_args()
+    state = running_state()
+    if state == 'ready':
+        print(f'이미 실행 중입니다: http://{ADDRESS}')
+        if not args.no_browser:
+            webbrowser.open(f'http://{ADDRESS}')
+        return 0
+    if state == 'partial':
+        print('프로그램이 시작하는 중이거나 일부만 켜져 있습니다. 잠시 뒤 다시 실행하세요. '
+              '계속 이 문구가 나오면 기존 실행 창을 닫고 다시 실행하세요.')
+        return 1
     os.chdir(ROOT)
     os.environ.setdefault('AI_PN2_DATA_DIR', str(ROOT.parent / 'ai-pn2-data'))
     os.environ.setdefault('XDG_CACHE_HOME', str(Path(os.environ['AI_PN2_DATA_DIR']) / 'cache'))
