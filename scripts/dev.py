@@ -28,6 +28,15 @@ def has_account():
         connections.close_all()
 
 
+def create_first_account():
+    """Run the interactive account prompt; False when the user cancels or it fails."""
+    print('\n첫 로그인 계정을 만듭니다. 비밀번호는 입력해도 화면에 보이지 않습니다.\n')
+    try:
+        return subprocess.run([sys.executable, 'manage.py', 'createsuperuser']).returncode == 0
+    except KeyboardInterrupt:
+        return False
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--no-browser', action='store_true')
@@ -43,9 +52,9 @@ def main():
     manage('scripts/prepare_data.py')
     manage('manage.py', 'migrate', '--noinput')
     manage('manage.py', 'check')
-    if not has_account():
-        print('\n첫 로그인 계정을 만듭니다. 비밀번호는 입력해도 화면에 보이지 않습니다.\n')
-        manage('manage.py', 'createsuperuser')
+    if not has_account() and not create_first_account():
+        print('\n계정을 만들지 않아 프로그램을 시작하지 않았습니다. start.cmd를 다시 실행하면 처음부터 입력할 수 있습니다.')
+        return 1
 
     children = [subprocess.Popen([sys.executable, '-u', 'manage.py', 'runworker']),
                 subprocess.Popen([sys.executable, '-u', 'manage.py', 'runserver', ADDRESS, '--noreload'])]
